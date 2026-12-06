@@ -1,0 +1,29 @@
+name: Publish Flow Frame
+on:
+  push:
+    branches: [main]
+    paths: [portfolio.tar.gz]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir site
+          tar -xzf portfolio.tar.gz -C site
+          test -f site/index.html
+          test -f site/privacy/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
